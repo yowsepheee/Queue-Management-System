@@ -158,20 +158,50 @@ def get_db_path() -> str:
 
 
 class _RowAdapter:
-    """Provide sqlite3.Row-style key access for psycopg rows."""
+    """Give every backend the same sqlite3.Row-style named-column access.
 
-    def __init__(self, row: Any) -> None:
+    psycopg cursors return tuples by default, while sqlite3.Row and dict rows
+    already support string keys. When the underlying row is a tuple, column
+    names are resolved from the cursor description supplied by _ResultAdapter.
+    """
+
+    def __init__(self, row: Any, description: Any = None) -> None:
         self._row = row
+        self._names: list[str] = []
+        for column in description or ():
+            name = getattr(column, "name", None)
+            if name is None:
+                try:
+                    name = column[0]
+                except (TypeError, IndexError, KeyError):
+                    continue
+            self._names.append(str(name))
 
     def __getitem__(self, key: str | int) -> Any:
+        # Dict rows may be configured on psycopg. Support integer access by
+        # translating the index through the cursor description.
         if isinstance(key, int):
+            if isinstance(self._row, dict) and self._names:
+                return self._row[self._names[key]]
             return self._row[key]
-        return self._row[key]
+
+        # sqlite3.Row and dict rows already understand string keys.
+        if isinstance(self._row, dict) or hasattr(self._row, "keys"):
+            return self._row[key]
+        try:
+            return self._row[key]
+        except (TypeError, KeyError, IndexError):
+            if key in self._names:
+                return self._row[self._names.index(key)]
+            raise TypeError(
+                f"Row does not support named column {key!r} and no cursor "
+                "description was available."
+            ) from None
 
 
 class _ResultAdapter:
-    def __init__(self, rows: list[Any]) -> None:
-        self._rows = [_RowAdapter(row) for row in rows]
+    def __init__(self, rows: list[Any], description: Any = None) -> None:
+        self._rows = [_RowAdapter(row, description) for row in rows]
 
     def fetchone(self) -> _RowAdapter | None:
         return self._rows[0] if self._rows else None
@@ -197,10 +227,12 @@ class _ConnectionAdapter:
                         self._conn.commit()
                     return _ResultAdapter([])
                 rows = cursor.fetchall()
+                description = cursor.description
                 if self._conn.autocommit:
                     self._conn.commit()
-                return _ResultAdapter(rows)
-        return _ResultAdapter(self._conn.execute(sql, params).fetchall())
+                return _ResultAdapter(rows, description)
+        result = self._conn.execute(sql, params)
+        return _ResultAdapter(result.fetchall(), result.description)
 
     def executescript(self, sql: str) -> None:
         if self.postgres:
@@ -239,6 +271,7 @@ def connect(db_path: str | None = None) -> _ConnectionAdapter:
     if uses_postgres():
         try:
             import psycopg
+            from psycopg.rows import dict_row
         except ImportError:  # pragma: no cover - dependency error
             raise QueueError(
                 "Database driver missing. Install requirements.txt.",
@@ -248,11 +281,14 @@ def connect(db_path: str | None = None) -> _ConnectionAdapter:
 
         # Each serverless invocation gets a short-lived connection. Pooled
         # options such as ?pgbouncer=true are handled by the connection string.
+        # dict_row makes named access work even if a query is added later;
+        # _RowAdapter also handles plain tuples as a defensive fallback.
         raw = psycopg.connect(
             get_database_url(),
             autocommit=False,
             connect_timeout=10,
             prepare_threshold=None,
+            row_factory=dict_row,
         )
         return _ConnectionAdapter(raw, postgres=True)
 
@@ -342,10 +378,10 @@ def init_db(db_path: str | None = None) -> None:
             # Repair a restored/edited database whose meta is behind the
             # highest ticket already issued.
             row = conn.execute(
-                "SELECT COALESCE(MAX(ticket_num), ?) AS m FROM queue",
+                "SELECT COALESCE(MAX(ticket_num), ?) AS max_ticket FROM queue",
                 (TICKET_START - 1,),
             ).fetchone()
-            highest = int(row["m"] or (TICKET_START - 1))
+            highest = int(row["max_ticket"] or (TICKET_START - 1))
             current = int(get_meta(conn, "next_ticket", TICKET_START))
             if current <= highest:
                 set_meta(conn, "next_ticket", highest + 1)
