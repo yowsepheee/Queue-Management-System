@@ -1,13 +1,14 @@
 """
 Smart Queue - Flask application.
 
-Serves the existing static pages plus a small JSON API backed by SQLite.
+Serves the existing static pages plus a small JSON API backed by SQLite locally
+or Supabase PostgreSQL when DATABASE_URL is configured.
 
 Run locally:
     python app.py
 
 Production:
-    See DEPLOYMENT.md (PythonAnywhere + WSGI).
+    See VERCEL.md (Vercel + Supabase) or DEPLOYMENT.md (PythonAnywhere + WSGI).
 """
 
 from __future__ import annotations
@@ -627,5 +628,10 @@ if __name__ == "__main__":
     port = env_int("PORT", 5000)
     print(f"Smart Queue running at http://localhost:{port}")
     print(f"Service: {SERVICE_NAME} · queue: {QUEUE_SLUG}")
-    print(f"Database: {ql.get_db_path()}")
+    database_label = (
+        "Supabase PostgreSQL (DATABASE_URL)"
+        if ql.uses_postgres()
+        else ql.get_db_path()
+    )
+    print(f"Database: {database_label}")
     app.run(host="127.0.0.1", port=port, debug=env_bool("FLASK_DEBUG", False))

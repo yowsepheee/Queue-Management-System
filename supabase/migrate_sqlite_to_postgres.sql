@@ -1,0 +1,15 @@
+-- Optional one-time data migration from the local SQLite database.
+--
+-- This file documents the target shape. The safest beginner-friendly path is
+-- to run supabase/schema.sql, then use the migration script in
+-- supabase/migrate_sqlite_to_postgres.py from your laptop. The script reads
+-- instance/queue.db and inserts the same rows into Supabase, preserving ticket
+-- numbers, statuses, timestamps, token hashes, occupancy, and feedback.
+--
+-- If you prefer to start with a clean queue, run only schema.sql and skip the
+-- data migration.
+
+-- Verify after migration:
+-- SELECT COUNT(*) AS tickets FROM queue;
+-- SELECT key, value FROM meta WHERE key = 'next_ticket';
+-- SELECT MAX(ticket_num) AS highest_ticket FROM queue;

@@ -21,3 +21,6 @@ Thumbs.db
 
 # Local uploads / archives
 *.zip
+
+# Vercel
+.vercel/

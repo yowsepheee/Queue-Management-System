@@ -20,13 +20,14 @@ same queue.
 ```
 phone scans QR ──► /join ──► POST /api/public/join ──┐
                                                     ▼
-staff /staff ────► POST /api/admin/action/* ──► Flask + SQLite
+staff /staff ────► POST /api/admin/action/* ──► Flask ──► SQLite (local) or Supabase PostgreSQL (Vercel)
                                                     ▲
 display /display ► GET /api/public/status ──────────┘
 ```
 
 - Ticket numbers start at `Q-101` and are assigned **on the server** inside a
-  `BEGIN IMMEDIATE` SQLite transaction, so simultaneous joins cannot collide.
+  serialized transaction (`BEGIN IMMEDIATE` on SQLite, an advisory lock on
+  PostgreSQL), so simultaneous joins cannot collide.
 - One ticket is `serving` at a time. If nobody is serving, the first waiting
   ticket is called automatically.
 - Wait estimates use the rolling average of real service durations, exactly like
@@ -35,6 +36,11 @@ display /display ► GET /api/public/status ──────────┘
   silently point at `localhost` in production.
 - The browser polls the API (4–10 s depending on the page) and pauses when the
   tab is hidden. No WebSocket service to deploy.
+
+## Deploy to Vercel
+
+Follow [`VERCEL.md`](VERCEL.md). It uses Supabase PostgreSQL for persistent
+serverless storage and requires no filesystem writes at runtime.
 
 ## Run it locally
 
@@ -85,7 +91,8 @@ Copy `.env.example` to `.env` and edit it. All settings are optional locally.
 | `SERVICE_NAME` | Name shown to customers (e.g. your business) |
 | `QUEUE_SLUG` | Queue identifier, appears as `/join?q=main` |
 | `MAX_QUEUE_SIZE` | Safety cap on active tickets (default 200) |
-| `DATABASE_PATH` | SQLite file, default `instance/queue.db` |
+| `DATABASE_PATH` | SQLite file, default `instance/queue.db`; ignored on Vercel |
+| `DATABASE_URL` | Supabase PostgreSQL URI; when set, SQLite is not used |
 | `PORT` | Local dev port (default 5000) |
 | `FLASK_DEBUG` | `1` to enable the Flask debugger locally only |
 
@@ -97,10 +104,12 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 ## Deploy for free (no credit card)
 
-See **[DEPLOYMENT.md](DEPLOYMENT.md)** for a step-by-step beginner guide using
-the PythonAnywhere free plan: account creation, upload, virtualenv, WSGI config,
-environment variables, HTTPS, QR download/print, phone testing, backups,
-updates and troubleshooting.
+- **Vercel + Supabase PostgreSQL:** see **[VERCEL.md](VERCEL.md)** for the
+  serverless deployment described above.
+- **PythonAnywhere + SQLite:** see **[DEPLOYMENT.md](DEPLOYMENT.md)** for the
+  original step-by-step beginner guide: account creation, upload, virtualenv,
+  WSGI config, environment variables, HTTPS, QR download/print, phone testing,
+  backups, updates and troubleshooting.
 
 Short version:
 
@@ -131,10 +140,15 @@ listed as manual checks in [DEPLOYMENT.md](DEPLOYMENT.md#18-what-was-tested-auto
 
 ```
 app.py             Flask app: pages, public API, admin API, QR, security headers
-queue_logic.py     SQLite schema, validation, atomic numbering, queue rules
-requirements.txt   Flask, qrcode[png], python-dotenv
+queue_logic.py     SQLite/Postgres adapter, validation, atomic numbering, queue rules
+requirements.txt   Flask, psycopg[binary], qrcode[png], python-dotenv
 .env.example       Configuration template
-DEPLOYMENT.md      Beginner deployment + operations guide
+api/index.py       Vercel serverless entry point (exports app)
+vercel.json        Vercel routes/static + API handling
+supabase/schema.sql  PostgreSQL schema for Supabase
+supabase/migrate_sqlite_to_postgres.py  One-time local data migration
+VERCEL.md          Vercel + Supabase deployment guide
+DEPLOYMENT.md      PythonAnywhere beginner deployment + operations guide
 tests/test_app.py  Automated backend tests
 index.html         Home / overview
 join.html          Customer join form
@@ -165,5 +179,6 @@ instance/queue.db  Created at runtime — your live data (ignored by git)
 
 Known limitations are listed honestly in
 [DEPLOYMENT.md](DEPLOYMENT.md#known-security-limitations-honest-list) — notably
-one shared staff PIN, SQLite unencrypted at rest, in-memory per-IP rate limiting,
-no SMS, one queue, and a demo-only camera occupancy signal.
+one shared staff PIN, database contents unencrypted by the application (use your
+host's encryption), in-memory per-instance rate limiting, no SMS, one queue, and
+a demo-only camera occupancy signal.

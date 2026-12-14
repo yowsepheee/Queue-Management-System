@@ -1,0 +1,34 @@
+{
+  "builds": [
+    {
+      "src": "api/index.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "api/index.py"
+    },
+    {
+      "src": "/css/(.*)",
+      "dest": "api/index.py"
+    },
+    {
+      "src": "/js/(.*)",
+      "dest": "api/index.py"
+    },
+    {
+      "src": "/(robots\\.txt|favicon\\.ico)",
+      "dest": "api/index.py"
+    },
+    {
+      "src": "/(index\\.html|join\\.html|ticket\\.html|staff\\.html|display\\.html|join|ticket|staff|display)",
+      "dest": "api/index.py"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "api/index.py"
+    }
+  ]
+}
