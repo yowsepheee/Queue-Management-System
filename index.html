@@ -1,0 +1,198 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Queue overview: QR check-in, live ticket tracking, staff controls, public display, and wait-time prediction.">
+  <title>Smart Queue - System Overview</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="15" y="15" width="2" height="2" fill="#60a5fa"/><rect x="18" y="15" width="2" height="2" fill="#2563eb"/><rect x="15" y="18" width="2" height="2" fill="#2563eb"/><rect x="18" y="18" width="2" height="2" fill="#60a5fa"/><path d="M12 7h2M7 12v2" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Smart Queue</div>
+          <div class="brand-tag">QR-based queue · AI monitoring · Real-time prediction</div>
+        </div>
+      </div>
+      <nav class="top-nav" aria-label="Primary">
+        <a class="nav-link active" href="index.html">Home</a>
+        <a class="nav-link" href="join.html">Join Queue</a>
+        <a class="nav-link" href="staff.html">Staff</a>
+        <a class="nav-link" href="display.html">Display Board</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">From virtual queue to smart queue</p>
+          <h1>Queue smarter.<br><span class="text-blue">Wait less.</span></h1>
+          <p class="hero-lead">A QR-based queue system enhanced with AI monitoring and real-time wait prediction. Customers join from their phone, track their place live, and get notified when it's nearly their turn.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="join.html">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm11 1h1m2 0h1m-4 3h1m2 0h1m-1-2v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Join the queue
+            </a>
+            <a class="btn btn-secondary" href="staff.html">Staff dashboard</a>
+          </div>
+          <div class="hero-stats" id="hero-stats">
+            <div class="stat-pill"><span class="stat-num" id="stat-serving">—</span><span class="stat-label">Now serving</span></div>
+            <div class="stat-pill"><span class="stat-num" id="stat-waiting">—</span><span class="stat-label">Waiting</span></div>
+            <div class="stat-pill"><span class="stat-num" id="stat-avg">—</span><span class="stat-label">Avg. service</span></div>
+          </div>
+        </div>
+        <div class="hero-panel">
+          <div class="panel-card live-preview">
+            <div class="panel-card-header">
+              <span class="panel-title">Live queue status</span>
+              <span class="live-badge"><span class="live-dot"></span>Live</span>
+            </div>
+            <div class="now-serving-display">
+              <div class="ns-label">Now serving</div>
+              <div class="ns-number" id="hero-now-serving">—</div>
+            </div>
+            <div class="preview-queue" id="hero-queue-list">
+              <!-- filled by JS -->
+            </div>
+            <div class="preview-footer">
+              <span id="hero-wait-estimate">Estimated wait: —</span>
+              <a class="inline-link" href="display.html">Open display board →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">How it works</p>
+          <h2>A smoother experience for everyone</h2>
+          <p class="section-lead">From joining to being served, every step is visible and predictable.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm11 1h1m2 0h1m-4 3h1m2 0h1m-1-2v4" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="step-num">1. Join</div>
+            <h3>Scan the QR code</h3>
+            <p>Use your phone to scan the QR code at the entrance. No kiosk, no app download needed.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9 2 2 4-4" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="step-num">2. Get your ticket</div>
+            <h3>Live position &amp; people ahead</h3>
+            <p>Receive a digital ticket and see your place in line and how many people are ahead of you.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="#2563eb" stroke-width="1.8"/><path d="M12 8v4l2.5 2.5" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="step-num">3. Wait smarter</div>
+            <h3>Real-time wait prediction</h3>
+            <p>Wait time is calculated from actual service speeds, so the estimate gets more accurate over time.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 01-6 0" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="step-num">4. Get notified</div>
+            <h3>Return when it's your turn</h3>
+            <p>Keep an eye on your status and head back when you're near the front. No more guessing.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Why Smart Queue</p>
+          <h2>Built for the real world</h2>
+          <p class="section-lead">The core virtual queue, strengthened with monitoring, prediction, and practical safeguards.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon fi-blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3v2m6.36.64-1.42 1.42M21 12h-2M6.34 6.34 4.93 4.93M5 12H3m3.34 5.66-1.41 1.41M12 19v2m5.66-3.34 1.41 1.41M16 12a4 4 0 11-8 0 4 4 0 018 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3>AI camera monitoring</h3>
+            <p>Tracks physical queue occupancy so staff can spot walk-ins and mismatches between the digital and physical line.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 17l5-5 4 4 7-8M14 8h5v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Accurate wait prediction</h3>
+            <p>Estimates are based on actual average service times, not fixed guesses, and improve as the day goes on.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 20h5v-2a3 3 0 00-5.36-1.86M17 20H7m10 0v-2c0-.66-.12-1.3-.36-1.86M7 20H2v-2a3 3 0 015.36-1.86M7 20v-2c0-.66.12-1.3.36-1.86m0 0a5 5 0 019.28 0M15 7a3 3 0 11-6 0 3 3 0 016 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <h3>Live status for everyone</h3>
+            <p>Customers see people ahead and their ticket. Staff see the full queue. A display board keeps the room informed.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-slate" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5.25-3.4 8.74-8 10-4.6-1.26-8-4.75-8-10V6l8-3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 12 2 2 4-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Privacy &amp; security</h3>
+            <p>Camera frames are processed locally in the browser, no video is stored. Staff controls are protected by a server-side login.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon fi-blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <h3>Feedback &amp; improvement</h3>
+            <p>Customers can leave quick feedback after being served, helping teams improve service quality over time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-muted">
+      <div class="container cta-panel">
+        <div>
+          <h2>Try the working demo</h2>
+          <p>Open the customer view on your phone to take a ticket, then use the staff dashboard on another device to serve the queue. Everything updates live from one shared server.</p>
+        </div>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="join.html">Customer view</a>
+          <a class="btn btn-secondary" href="staff.html">Staff view</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Smart Queue</div>
+        <p class="footer-note">A practical, secure and scalable queue system — not just a digital ticket.</p>
+      </div>
+      <div class="footer-links">
+        <a href="join.html">Join</a>
+        <a href="ticket.html">My ticket</a>
+        <a href="staff.html">Staff</a>
+        <a href="display.html">Display</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>
+

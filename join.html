@@ -1,0 +1,174 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Join the queue from your phone, get a ticket number, and track your position and estimated wait in real time.">
+  <title>Join the Queue - Smart Queue</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="15" y="15" width="2" height="2" fill="#60a5fa"/><rect x="18" y="15" width="2" height="2" fill="#2563eb"/><rect x="15" y="18" width="2" height="2" fill="#2563eb"/><rect x="18" y="18" width="2" height="2" fill="#60a5fa"/><path d="M12 7h2M7 12v2" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Smart Queue</div>
+          <div class="brand-tag">QR-based queue · AI monitoring · Real-time prediction</div>
+        </div>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link active" href="join.html">Join Queue</a>
+        <a class="nav-link" href="staff.html">Staff</a>
+        <a class="nav-link" href="display.html">Display Board</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page-main">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Customer check-in</p>
+        <h1>Join the queue</h1>
+        <p class="section-lead">Enter your details to get a digital ticket. You'll be able to track your position and estimated wait time on your phone.</p>
+      </div>
+
+      <div class="join-layout">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Get your ticket</h2>
+            <p class="card-sub">Takes less than 10 seconds. Only your name is required.</p>
+          </div>
+          <div class="card-body">
+            <div class="notice-banner notice-info" id="join-existing" style="display:none;"></div>
+            <form id="join-form" class="form" novalidate>
+              <div class="field">
+                <label class="label" for="name">Your name <span class="req">*</span></label>
+                <input class="input" id="name" name="name" type="text" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="e.g. Alex Tan" required>
+                <p class="field-hint">This helps staff call the right person.</p>
+                <p class="field-error" id="err-name" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label class="label" for="partySize">Party size</label>
+                  <select class="input" id="partySize" name="partySize">
+                    <option value="1" selected>1 person</option>
+                    <option value="2">2 people</option>
+                    <option value="3">3 people</option>
+                    <option value="4">4 people</option>
+                    <option value="5">5 people</option>
+                    <option value="6">6+ people</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="label" for="phone">Phone number <span class="optional">(optional)</span></label>
+                  <input class="input" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="Optional contact number">
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="label" for="notes">Note for staff <span class="optional">(optional)</span></label>
+                <input class="input" id="notes" name="notes" type="text" maxlength="120" placeholder="e.g. wheelchair access, appointment name">
+              </div>
+
+              <p class="field-error" id="err-form" role="status" aria-live="polite"></p>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-block" id="join-btn">
+                  Join Queue
+                </button>
+              </div>
+              <p class="form-note">By joining you agree to be visible in the queue by ticket number. No account, app or download needed.</p>
+            </form>
+          </div>
+        </div>
+
+        <div class="join-side">
+          <div class="card card-soft">
+            <div class="card-body">
+              <h2 class="card-title-sm">Right now</h2>
+              <div class="live-status-block">
+                <div class="ls-row">
+                  <span class="ls-label">Now serving</span>
+                  <span class="ls-value ls-value-big" id="join-now-serving">—</span>
+                </div>
+                <div class="ls-divider"></div>
+                <div class="ls-row">
+                  <span class="ls-label">People waiting</span>
+                  <span class="ls-value" id="join-waiting">0</span>
+                </div>
+                <div class="ls-row">
+                  <span class="ls-label">Estimated wait for you</span>
+                  <span class="ls-value" id="join-est-wait">~4 min</span>
+                </div>
+              </div>
+              <p class="ls-note" id="join-note">Estimate is based on current average service time.</p>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#2563eb" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <h3>What happens next?</h3>
+              <p>After you join, you'll see your ticket number, your place in line, and a live wait estimate. Keep the ticket page open to track your turn.</p>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-icon info-card-icon-green" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3 20 6v5c0 5.25-3.4 8.74-8 10-4.6-1.26-8-4.75-8-10V6l8-3Z" stroke="#16a34a" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h3>Your privacy</h3>
+              <p>We only use your details to manage the queue. The public display shows ticket numbers, not names.</p>
+            </div>
+          </div>
+
+          <div class="info-card" style="align-items:flex-start;">
+            <div class="info-card-icon" aria-hidden="true" style="background:#f1f5f9;color:#475569;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm11 1h1m2 0h1m-4 3h1m2 0h1m-1-2v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+            <div style="min-width:0;">
+              <h3>QR code entry point</h3>
+              <p>Scan the QR code at the entrance to open this page on your phone. You can also share the link below.</p>
+              <div class="qr-block">
+                <img id="join-qr-img" class="qr-img" alt="QR code linking to this join page" width="84" height="84" style="display:none;">
+                <div class="qr-text">
+                  <strong>Scan to join</strong>
+                  <span id="join-link-text" style="word-break:break-all;">Loading link…</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Smart Queue</div>
+        <p class="footer-note">A practical, secure and scalable queue system — not just a digital ticket.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="ticket.html">My ticket</a>
+        <a href="staff.html">Staff</a>
+        <a href="display.html">Display</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/join.js"></script>
+</body>
+</html>
+
+

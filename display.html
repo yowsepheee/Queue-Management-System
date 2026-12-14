@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Public queue display: the ticket number now being served and the next ticket numbers in line.">
+  <title>Display Board - Smart Queue</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="display-body">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#5ea2ff"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#5ea2ff"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#5ea2ff"/><rect x="15" y="15" width="2" height="2" fill="#8ec0ff"/><rect x="18" y="15" width="2" height="2" fill="#5ea2ff"/><rect x="15" y="18" width="2" height="2" fill="#5ea2ff"/><rect x="18" y="18" width="2" height="2" fill="#8ec0ff"/><path d="M12 7h2M7 12v2" stroke="#8ec0ff" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Smart Queue</div>
+          <div class="brand-tag">Public display board</div>
+        </div>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="join.html">Join Queue</a>
+        <a class="nav-link" href="staff.html">Staff</a>
+        <a class="nav-link active" href="display.html">Display Board</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="display-main">
+    <div class="container">
+      <div class="display-grid">
+        <div class="display-now" aria-live="polite">
+          <div class="display-now-label">Now serving</div>
+          <div class="display-now-ticket" id="disp-now">—</div>
+          <div class="display-now-sub" id="disp-now-sub">Please wait for your ticket number</div>
+        </div>
+
+        <div class="display-side">
+          <div class="display-panel">
+            <div class="display-panel-header">
+              <span class="display-panel-title">Next in line</span>
+              <span class="display-panel-meta" id="disp-waiting-count">0 waiting</span>
+            </div>
+            <div class="display-list" id="disp-list">
+              <!-- rows -->
+            </div>
+          </div>
+
+          <div class="display-stats">
+            <div class="display-stat">
+              <div class="display-stat-label">Waiting</div>
+              <div class="display-stat-value" id="disp-stat-waiting">0</div>
+            </div>
+            <div class="display-stat">
+              <div class="display-stat-label">Avg. service</div>
+              <div class="display-stat-value" id="disp-stat-avg">4 min</div>
+            </div>
+            <div class="display-stat">
+              <div class="display-stat-label">Est. wait (new)</div>
+              <div class="display-stat-value" id="disp-stat-est">~4 min</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="display-footer-note">This board shows ticket numbers only (no names) for privacy. Scan the QR code at the entrance to join the queue.</p>
+    </div>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/display.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Your private queue ticket: live position, people ahead, and estimated wait time.">
+  <title>Your Ticket - Smart Queue</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="15" y="15" width="2" height="2" fill="#60a5fa"/><rect x="18" y="15" width="2" height="2" fill="#2563eb"/><rect x="15" y="18" width="2" height="2" fill="#2563eb"/><rect x="18" y="18" width="2" height="2" fill="#60a5fa"/><path d="M12 7h2M7 12v2" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Smart Queue</div>
+          <div class="brand-tag">QR-based queue · AI monitoring · Real-time prediction</div>
+        </div>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="join.html">Join Queue</a>
+        <a class="nav-link active" href="ticket.html">My Ticket</a>
+        <a class="nav-link" href="display.html">Display Board</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page-main">
+    <div class="container">
+      <div class="page-head">
+        <p class="eyebrow">Your digital ticket</p>
+        <h1>Track your place in line</h1>
+        <p class="section-lead">This page updates live. Keep it open and head back when you're near the front.</p>
+      </div>
+
+      <div id="ticket-root">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Smart Queue</div>
+        <p class="footer-note">A practical, secure and scalable queue system — not just a digital ticket.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="join.html">Join</a>
+        <a href="staff.html">Staff</a>
+        <a href="display.html">Display</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/ticket.js"></script>
+</body>
+</html>

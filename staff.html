@@ -1,0 +1,263 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Staff dashboard for the Smart Queue: call customers, mark served, skip no-shows, and print the customer QR code.">
+  <title>Staff Dashboard - Smart Queue</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="#2563eb"/><rect x="15" y="15" width="2" height="2" fill="#60a5fa"/><rect x="18" y="15" width="2" height="2" fill="#2563eb"/><rect x="15" y="18" width="2" height="2" fill="#2563eb"/><rect x="18" y="18" width="2" height="2" fill="#60a5fa"/><path d="M12 7h2M7 12v2" stroke="#60a5fa" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Smart Queue</div>
+          <div class="brand-tag">Staff dashboard</div>
+        </div>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="join.html">Join Queue</a>
+        <a class="nav-link active" href="staff.html">Staff</a>
+        <a class="nav-link" href="display.html">Display Board</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page-main">
+    <div class="container">
+      <div class="page-head page-head-row">
+        <div>
+          <p class="eyebrow">Staff controls</p>
+          <h1>Queue dashboard</h1>
+          <p class="section-lead">Manage the live queue, call the next customer, and monitor physical occupancy.</p>
+        </div>
+        <div class="page-head-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-logout" type="button" style="display:none;">Sign out</button>
+          <button class="btn btn-secondary btn-sm" id="btn-reset-demo" type="button" style="display:none;">Reset demo data</button>
+        </div>
+      </div>
+
+      <!-- PIN gate -->
+      <div class="card pin-card" id="pin-gate">
+        <div class="card-body pin-card-body">
+          <div class="pin-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="#2563eb" stroke-width="1.8"/><path d="M8 10V7a4 4 0 118 0v3" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </div>
+          <div class="pin-copy">
+            <h2 class="card-title">Staff access</h2>
+            <p class="card-sub">Enter the staff PIN to access queue controls. The PIN is set by the administrator on the server.</p>
+          </div>
+          <form id="pin-form" class="pin-form">
+            <label class="sr-only" for="pin-input">Staff PIN</label>
+            <input class="input pin-input" id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="Enter PIN">
+            <button class="btn btn-primary" type="submit">Unlock</button>
+          </form>
+          <p class="field-error" id="pin-error" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div id="staff-app" class="staff-app" style="display:none;">
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-label">Now serving</div>
+            <div class="stat-card-value" id="st-serving">—</div>
+            <div class="stat-card-sub" id="st-serving-name">No one</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Waiting</div>
+            <div class="stat-card-value" id="st-waiting">0</div>
+            <div class="stat-card-sub">in queue</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Avg. service time</div>
+            <div class="stat-card-value" id="st-avg">4 min</div>
+            <div class="stat-card-sub">rolling average</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-label">Served today</div>
+            <div class="stat-card-value" id="st-served">0</div>
+            <div class="stat-card-sub" id="st-skipped">0 skipped</div>
+          </div>
+        </div>
+
+        <div class="staff-layout">
+          <div class="staff-main">
+            <!-- Current serving + controls -->
+            <div class="card">
+              <div class="card-header card-header-row">
+                <div>
+                  <h2 class="card-title">Current customer</h2>
+                  <p class="card-sub">Call the next ticket or manage the current one.</p>
+                </div>
+                <span class="live-badge"><span class="live-dot"></span>Live</span>
+              </div>
+              <div class="card-body">
+                <div class="current-serving-panel">
+                  <div class="current-ticket-block">
+                    <div class="current-ticket-label">Now serving</div>
+                    <div class="current-ticket-number" id="current-ticket">—</div>
+                    <div class="current-ticket-meta" id="current-meta">No active ticket</div>
+                  </div>
+                  <div class="current-actions">
+                    <button class="btn btn-primary" id="btn-next" type="button">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      Call next
+                    </button>
+                    <button class="btn btn-success" id="btn-serve" type="button">Mark served</button>
+                    <button class="btn btn-danger" id="btn-skip" type="button">Skip / no-show</button>
+                  </div>
+                </div>
+                <p class="control-note" id="control-note">Tip: "Call next" will mark the current customer as served and call the next waiting ticket.</p>
+              </div>
+            </div>
+
+            <!-- Queue list -->
+            <div class="card">
+              <div class="card-header card-header-row">
+                <div>
+                  <h2 class="card-title">Queue list</h2>
+                  <p class="card-sub">Everyone in the system, in order of arrival.</p>
+                </div>
+                <div class="filter-tabs" role="tablist" aria-label="Filter queue">
+                  <button class="filter-btn active" data-filter="active" role="tab" aria-selected="true">Active</button>
+                  <button class="filter-btn" data-filter="served" role="tab" aria-selected="false">Served</button>
+                  <button class="filter-btn" data-filter="skipped" role="tab" aria-selected="false">Skipped</button>
+                  <button class="filter-btn" data-filter="all" role="tab" aria-selected="false">All</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="queue-table">
+                  <thead>
+                    <tr>
+                      <th>Ticket</th>
+                      <th>Name</th>
+                      <th>Party</th>
+                      <th>Joined</th>
+                      <th>Status</th>
+                      <th>Wait / est.</th>
+                      <th class="th-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="queue-tbody">
+                    <!-- rows -->
+                  </tbody>
+                </table>
+                <div id="queue-empty" class="empty-state" style="display:none;">
+                  <strong>No tickets to show</strong>
+                  <span>Tickets will appear here when customers join the queue.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="staff-side">
+            <!-- Customer QR code -->
+            <div class="card" id="qr-card">
+              <div class="card-header">
+                <h2 class="card-title">Customer QR code</h2>
+                <p class="card-sub">Print or display this code. Customers scan it to join the same live queue.</p>
+              </div>
+              <div class="card-body">
+                <div class="qr-admin-wrap">
+                  <img id="admin-qr-img" class="qr-admin-img" alt="QR code customers scan to join the queue" width="220" height="220">
+                </div>
+                <p class="qr-admin-url" id="admin-join-url">Loading…</p>
+                <div class="notice-banner notice-warn" id="admin-qr-local-warning" style="display:none;margin-bottom:14px;">
+                  This QR code points to a local address. Phones cannot reach it. Set <code>APP_BASE_URL</code> to your public address, reload the app, then print a new code.
+                </div>
+                <div class="qr-admin-actions">
+                  <a class="btn btn-primary btn-sm" id="admin-qr-download-png" href="/api/public/qr.png?download=1" download>Download PNG</a>
+                  <a class="btn btn-secondary btn-sm" id="admin-qr-download-svg" href="/api/public/qr.svg?download=1" download>Download SVG</a>
+                  <button class="btn btn-ghost btn-sm" id="admin-qr-print" type="button">Print</button>
+                  <button class="btn btn-ghost btn-sm" id="admin-qr-refresh" type="button">Refresh code</button>
+                </div>
+                <p class="small muted qr-admin-note">The code always encodes the public address configured on the server. After changing that address, reload this page and print the new code.</p>
+              </div>
+            </div>
+
+            <!-- AI Camera Monitor -->
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">AI camera monitor</h2>
+                <p class="card-sub">Tracks physical queue occupancy. This demo uses your camera locally in the browser (no video is uploaded).</p>
+              </div>
+              <div class="card-body">
+                <div class="camera-wrap">
+                  <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
+                  <canvas id="camera-canvas" class="camera-canvas" width="320" height="240" aria-hidden="true"></canvas>
+                  <div class="camera-overlay" id="camera-overlay">
+                    <div class="camera-overlay-inner">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M23 7l-7 5 7 5V7Z" stroke="#7b8798" stroke-width="1.8" stroke-linejoin="round"/><rect x="1" y="5" width="15" height="14" rx="2" stroke="#7b8798" stroke-width="1.8"/></svg>
+                      <span>Camera is off</span>
+                    </div>
+                  </div>
+                  <div class="camera-badge" id="camera-badge">OFF</div>
+                </div>
+                <div class="camera-controls">
+                  <button class="btn btn-secondary btn-sm" id="btn-camera-toggle" type="button">Start camera</button>
+                  <button class="btn btn-ghost btn-sm" id="btn-simulate" type="button">Simulate detection</button>
+                </div>
+
+                <div class="occupancy-stats">
+                  <div class="occ-row">
+                    <span class="occ-label">Physical count (detected)</span>
+                    <span class="occ-value" id="occ-physical">0</span>
+                  </div>
+                  <div class="occ-row">
+                    <span class="occ-label">Digital queue (waiting + serving)</span>
+                    <span class="occ-value" id="occ-digital">0</span>
+                  </div>
+                  <div class="occ-row">
+                    <span class="occ-label">Match status</span>
+                    <span class="occ-value" id="occ-match"><span class="pill pill-gray">Unknown</span></span>
+                  </div>
+                  <div class="occ-row">
+                    <span class="occ-label">Last updated</span>
+                    <span class="occ-value occ-muted" id="occ-updated">—</span>
+                  </div>
+                </div>
+                <p class="camera-note">Demo note: "detection" here uses simple motion/activity sampling in-browser to illustrate AI occupancy monitoring. A production system would use a trained people-detection model on-device.</p>
+              </div>
+            </div>
+
+            <!-- Tips / privacy -->
+            <div class="info-card">
+              <div class="info-card-icon info-card-icon-amber" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 9v4m0 4h.01M10.3 4.5l-7.4 12.8A2 2 0 004.6 20h14.8a2 2 0 001.7-2.7l-7.4-12.8a2 2 0 00-3.4 0Z" stroke="#b45309" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <h3>Privacy &amp; fairness</h3>
+                <p>Camera frames are processed locally and never stored. Use occupancy counts to spot mismatches, not to identify individuals. Keep the display board public-ticket-only.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">Smart Queue</div>
+        <p class="footer-note">A practical, secure and scalable queue system — not just a digital ticket.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="join.html">Join</a>
+        <a href="display.html">Display</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/store.js"></script>
+  <script src="js/staff.js"></script>
+</body>
+</html>
